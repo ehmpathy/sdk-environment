@@ -15,6 +15,7 @@
 .terraform.lock
 .vscode
 .yalc
+bin/*.bc
 coverage
 dist
 node_modules

@@ -7,8 +7,8 @@ import {
   when,
 } from 'test-fns';
 
-import { genAwsAccountApiFake } from '@src/.test/assets/genAwsAccountApiFake';
-import { withEnvVars } from '@src/.test/assets/withEnvVars';
+import { genAwsAccountApiFake } from '@/src/.test/assets/genAwsAccountApiFake';
+import { withEnvVars } from '@/src/.test/assets/withEnvVars';
 
 import { getEnvAccessFromAwsAccountName } from './getEnvAccessFromAwsAccountName';
 

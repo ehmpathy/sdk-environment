@@ -21,6 +21,13 @@ ignores:
   - yalc
   - sdk-environment
   - bun
+  - "@/*"
+  - "@/.*"
+  - declastruct-aws
+  - declastruct-unix-network
+  - test-fns
+  - type-fns
+  - yaml
 ignorePatterns:
   # rhachet host-local runtime state (actor caches, plugin copies); gitignored,
   # never source, and its files import packages this repo does not use
@@ -32,3 +39,5 @@ ignorePatterns:
   # this repo own role dir is source that depcheck should attribute
   - .agent/repo=*
   - "!.agent/repo=.this"
+  - .agent/.cache
+  - .temp

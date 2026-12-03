@@ -1,9 +1,9 @@
+import { given, then, useBeforeAll, when } from 'test-fns';
+
 import { execSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-import { given, then, useBeforeAll, when } from 'test-fns';
 
 /**
  * .what = path to the CLI bin/run shim

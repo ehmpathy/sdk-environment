@@ -1,7 +1,7 @@
 import { tmpdir } from 'os';
 import { join } from 'path';
 
-import type { EnvironmentAccessTier } from '@src/domain.objects/EnvironmentAccessTier';
+import type { EnvironmentAccessTier } from '@/src/domain.objects/EnvironmentAccessTier';
 
 import { asCacheKeyFromAccessKeyId } from './asCacheKeyFromAccessKeyId';
 import { getAccessKeyIdFromAccountClient } from './getAccessKeyIdFromAccountClient';

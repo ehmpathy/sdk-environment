@@ -1,6 +1,6 @@
 import { genTempDir, given, then, when } from 'test-fns';
 
-import { withEnvVars } from '@src/.test/assets/withEnvVars';
+import { withEnvVars } from '@/src/.test/assets/withEnvVars';
 
 import { readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

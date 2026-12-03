@@ -1,7 +1,7 @@
-import type { EnvironmentAccessTier } from '@src/domain.objects/EnvironmentAccessTier';
-import type { EnvironmentCommitSlug } from '@src/domain.objects/EnvironmentCommitSlug';
-import type { EnvironmentServerTier } from '@src/domain.objects/EnvironmentServerTier';
-import type { ParserContext } from '@src/domain.operations/getEnvironment/getEnvironment';
+import type { EnvironmentAccessTier } from '@/src/domain.objects/EnvironmentAccessTier';
+import type { EnvironmentCommitSlug } from '@/src/domain.objects/EnvironmentCommitSlug';
+import type { EnvironmentServerTier } from '@/src/domain.objects/EnvironmentServerTier';
+import type { ParserContext } from '@/src/domain.operations/getEnvironment/getEnvironment';
 
 import {
   type AwsAccountAliasMap,
