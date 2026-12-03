@@ -542,13 +542,11 @@ describe('getEnvironment', () => {
           const pattern = /^.+@[a-z0-9]+\+?$/i;
           expect(pattern.test(result.commit)).toBe(true);
 
-          // snapshot with normalized ref and hash
+          // snapshot with normalized ref and hash; the dirty suffix is masked too, since it
+          // reports this checkout's tree, which differs by host
           expect({
             ...result,
-            commit: result.commit.replace(
-              /^.+@[a-z0-9]+(\+?)$/i,
-              '<ref>@<hash>$1',
-            ),
+            commit: result.commit.replace(/^.+@[a-z0-9]+\+?$/i, '<ref>@<hash>'),
           }).toMatchSnapshot();
         });
       });

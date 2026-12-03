@@ -10,3 +10,5 @@
 | `F6-case17-race-closed-by-a-break-mutex` | close case17's lock-break race in prod code; keep the test's `toEqual(1)` | clean | best-guessed | 85% |
 | `F7-aws-sdk-cycle-exclusion-left-as-found` | leave the pre-existent `@aws-sdk` dpdm exclusion; it hides one aws-sdk-internal cycle | dirty | best-guessed, dream caught | 80% |
 | `F8-untrack-the-compiled-cli-binary` | untrack `bin/*.bc`; the upgraded timestamp hook scans it and halts every commit | clean | best-guessed | 85% |
+| `F9-cli-journey-test-to-acceptance-grain` | move the compiled-cli journey test into the acceptance grain, whose ci job builds first | clean | best-guessed | 90% |
+| `F10-snapshot-masks-host-dirt` | mask the dirty `+` suffix in the commit snapshots; the regex assertions and journey `[t2]` keep its coverage | clean | best-guessed | 90% |

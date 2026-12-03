@@ -18,9 +18,10 @@ describe('getEnvCommitFromGit', () => {
         const pattern = /^.+@[a-z0-9]+\+?$/i;
         expect(pattern.test(result!)).toBe(true);
 
-        // snapshot format structure (ref@hash pattern, not exact value)
+        // snapshot format structure (ref@hash pattern, not exact value); the dirty suffix is
+        // masked too, since it reports this checkout's tree, which differs by host
         expect(
-          result?.replace(/^.+@[a-z0-9]+(\+?)$/i, '<ref>@<hash>$1'),
+          result?.replace(/^.+@[a-z0-9]+\+?$/i, '<ref>@<hash>'),
         ).toMatchSnapshot();
       });
     });
@@ -41,9 +42,10 @@ describe('getEnvCommitFromGit', () => {
         const pattern = /^.+@[a-z0-9]+\+?$/i;
         expect(pattern.test(result!)).toBe(true);
 
-        // snapshot format structure (ref@hash pattern, not exact value)
+        // snapshot format structure (ref@hash pattern, not exact value); the dirty suffix is
+        // masked too, since it reports this checkout's tree, which differs by host
         expect(
-          result?.replace(/^.+@[a-z0-9]+(\+?)$/i, '<ref>@<hash>$1'),
+          result?.replace(/^.+@[a-z0-9]+\+?$/i, '<ref>@<hash>'),
         ).toMatchSnapshot();
       });
 

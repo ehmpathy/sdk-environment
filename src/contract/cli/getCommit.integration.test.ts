@@ -49,10 +49,11 @@ describe('getCommit (cli)', () => {
 
       then('output matches snapshot (ref and hash stripped)', () => {
         const stdout = result.stdout.trim();
-        // strip ref and hash for snapshot stability across branches
+        // strip ref and hash for snapshot stability across branches; the dirty suffix is
+        // masked too, since it reports this checkout's tree, which differs by host
         const snapshotSafe = stdout.replace(
-          /^.+@[a-z0-9]+(\+?)$/i,
-          '<ref>@<hash>$1',
+          /^.+@[a-z0-9]+\+?$/i,
+          '<ref>@<hash>',
         );
         expect(snapshotSafe).toMatchSnapshot();
       });
