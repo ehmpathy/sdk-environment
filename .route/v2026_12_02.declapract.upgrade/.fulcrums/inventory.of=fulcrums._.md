@@ -12,3 +12,4 @@
 | `F8-untrack-the-compiled-cli-binary` | untrack `bin/*.bc`; the upgraded timestamp hook scans it and halts every commit | clean | best-guessed | 85% |
 | `F9-cli-journey-test-to-acceptance-grain` | move the compiled-cli journey test into the acceptance grain, whose ci job builds first | clean | best-guessed | 90% |
 | `F10-snapshot-masks-host-dirt` | mask the dirty `+` suffix in the commit snapshots; the regex assertions and journey `[t2]` keep its coverage | clean | best-guessed | 90% |
+| `F11-binary-scan-split-per-hook` | the reseed asks the timestamp hook to skip binaries and the secrets hook to scan them, against #862's one rule | clean | best-guessed | 80% |

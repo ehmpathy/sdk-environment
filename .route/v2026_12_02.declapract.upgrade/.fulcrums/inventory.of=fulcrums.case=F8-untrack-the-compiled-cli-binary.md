@@ -10,7 +10,7 @@
 
 ## .taken, and why
 
-- untrack it. the binary is a build output: `build:clean:bun` deletes it, `build:compile:bun` makes it, and every ci test job and the publish job run `npm run build` first
+- untrack it. the binary is a build output: `build:clean:bun` deletes it, `build:compile:bun` makes it, and the publish job plus four ci jobs (types, integration shards, acceptance shards, evaluation) run `npm run build` first. the unit job does not, which surfaced as C3 and led to F9
 - `files` lists `/bin`, and a root ignore does not override `files`, so the package still ships it. proven by an `npm pack` preview after a build
 - it also ends hazard H10: every local acceptance run rebuilt the tracked binary and dirtied the tree
 
