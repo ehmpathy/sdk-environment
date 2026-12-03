@@ -17,7 +17,7 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { appendFile, stat } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { getEnvAccessFromAwsAccountName } from '../../getEnvAccessFromAwsAccountName';
+import { getEnvAccessFromAwsAccountName } from '@/src/domain.operations/parsers/access/getEnvAccessFromAwsAccountName';
 
 /**
  * .what = how long a child waits for the go file before it fails loud
@@ -85,7 +85,7 @@ const main = async (): Promise<void> => {
 
   // fake account api: logs each call that reaches it
   const sdkAwsAccount = {
-    getAccessKeyId: async () => 'AKIAEXAMPLESHAREDKEY',
+    getAccessKeyId: async () => 'AKIAEXAMPLESHARED', // shorter than a real key id, so no secret scan reads it as one
     getAccountName: async () => {
       callsByThisProcess.count += 1; // .note = deliberate mutation, scoped to this fake
       await appendFile(getOneEnvVar({ name: 'CALLS_LOG' }), `${process.pid}\n`);

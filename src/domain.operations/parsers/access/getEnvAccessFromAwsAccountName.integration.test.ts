@@ -1,7 +1,7 @@
 import { ConstraintError } from 'helpful-errors';
 import { genTempDir, given, then, useBeforeAll, when } from 'test-fns';
 
-import type { EnvironmentAccessTier } from '@src/domain.objects/EnvironmentAccessTier';
+import type { EnvironmentAccessTier } from '@/src/domain.objects/EnvironmentAccessTier';
 
 import {
   getEnvAccessFromAwsAccountName,
@@ -171,7 +171,7 @@ describe('getEnvAccessFromAwsAccountName', () => {
     // fake account api, injected: the name is fixed, so each tier variant is the
     // same on every runner and its snapshot holds
     const sdkAwsAccount: SdkAwsAccount = {
-      getAccessKeyId: async () => 'AKIAEXAMPLEKNOWNNAME',
+      getAccessKeyId: async () => 'AKIAEXAMPLEKNOWN', // shorter than a real key id, so no secret scan reads it as one
       getAccountName: async () => 'acme-prod',
     };
     const getAccessViaKnownName = (

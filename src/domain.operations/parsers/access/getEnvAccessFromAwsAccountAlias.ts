@@ -1,4 +1,4 @@
-import type { EnvironmentAccessTier } from '@src/domain.objects/EnvironmentAccessTier';
+import type { EnvironmentAccessTier } from '@/src/domain.objects/EnvironmentAccessTier';
 
 import type { AwsAccountPatternMap } from './getEnvAccessFromAwsAccountName';
 

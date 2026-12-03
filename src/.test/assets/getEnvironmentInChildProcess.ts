@@ -13,9 +13,9 @@ import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { stat } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import type { EnvironmentCommitSlug } from '../../domain.objects/EnvironmentCommitSlug';
-import type { EnvironmentServerTier } from '../../domain.objects/EnvironmentServerTier';
-import { fromAwsAccountName, getEnvironment } from '../../index';
+import type { EnvironmentCommitSlug } from '@/src/domain.objects/EnvironmentCommitSlug';
+import type { EnvironmentServerTier } from '@/src/domain.objects/EnvironmentServerTier';
+import { fromAwsAccountName, getEnvironment } from '@/src/index';
 
 /**
  * .what = how long a child waits for the go file before it fails loud

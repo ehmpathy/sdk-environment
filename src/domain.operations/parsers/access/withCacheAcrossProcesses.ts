@@ -343,26 +343,97 @@ const isLockAbandoned = async (input: {
 };
 
 /**
+ * .what = decide whether a file or dir was last modified at least staleMs ago
+ * .why = a break mutex left by a breaker that died must not block every later break
+ * .note = an fs fault (gone, denied) reads as not stale
+ */
+const isPathStale = async (input: {
+  path: string;
+  staleMs: number;
+}): Promise<boolean> => {
+  try {
+    const stats = await stat(input.path);
+    return isOlderThan({ mtimeMs: stats.mtimeMs, ageMs: input.staleMs });
+  } catch (error) {
+    if (isFsFault({ error })) return false;
+    throw error;
+  }
+};
+
+/**
+ * .what = remove a path only when it is older than staleMs; best effort
+ * .why = clears a break mutex its breaker abandoned, and never one a live breaker owns
+ */
+const delPathIfStale = async (input: {
+  path: string;
+  staleMs: number;
+}): Promise<void> => {
+  const isStale = await isPathStale(input);
+  if (isStale) await delPathBestEffort({ path: input.path });
+};
+
+/**
+ * .what = take the break mutex of a lock; only its owner may judge and break that lock
+ * .why = a judge reads the pid, then deletes. two waiters that judge one dead lock at once
+ *        would both delete, and the second would delete the lock the first had just taken
+ * .note = TAKEN = this waiter may break; BUSY = another waiter breaks now, so look again
+ *         next poll; DENIED = an fs fault refuses the mutex, so the shared cache is skipped
+ * .note = mkdir is atomic, so exactly one waiter owns the mutex. a mutex older than the
+ *         stale bound was left by a breaker that died; it is cleared for the next poll
+ */
+const setBreakLock = async (input: {
+  path: string;
+  staleMs: number;
+}): Promise<'TAKEN' | 'BUSY' | 'DENIED'> => {
+  try {
+    await mkdir(input.path, { mode: 0o700 });
+    return 'TAKEN';
+  } catch (error) {
+    if (!isErrnoCode({ error, codes: ['EEXIST'] }) && isFsFault({ error }))
+      return 'DENIED';
+    if (!isErrnoCode({ error, codes: ['EEXIST'] })) throw error;
+  }
+
+  // another breaker owns the mutex; clear it only if that breaker died
+  await delPathIfStale({ path: input.path, staleMs: input.staleMs });
+  return 'BUSY';
+};
+
+/**
  * .what = break the lock if its holder abandoned it; report the outcome
  * .why = a waiter must never wait on a dead holder, and never spin on a lock it cannot break
- * .note = HELD = a live holder; BROKEN = the abandoned lock is gone; DENIED = abandoned,
- *         but the fs refused the delete
- * .note = the pid is read once: the waiter judges and deletes by that same pid,
- *         so a lock another process took since is never freed
+ * .note = HELD = a live holder, or another waiter breaks it now; BROKEN = the abandoned
+ *         lock is gone; DENIED = abandoned, but the fs refused the delete or the mutex
+ * .note = the judge and the delete run under the break mutex, so one dead lock is broken
+ *         once: the next breaker re-reads, and finds no lock or the new holder's live one
  */
 const delLockIfAbandoned = async (input: {
   path: string;
   staleMs: number;
 }): Promise<'HELD' | 'BROKEN' | 'DENIED'> => {
-  const pidHolder = await getOneLockPid({ path: input.path });
-  const isAbandoned = await isLockAbandoned({
-    path: input.path,
-    pid: pidHolder,
+  // one waiter at a time judges and breaks; the rest wait a poll and look again
+  const pathBreak = `${input.path}.break`;
+  const breakLock = await setBreakLock({
+    path: pathBreak,
     staleMs: input.staleMs,
   });
-  if (!isAbandoned) return 'HELD';
-  const { isGone } = await delLock({ path: input.path, pid: pidHolder });
-  return isGone ? 'BROKEN' : 'DENIED';
+  if (breakLock === 'DENIED') return 'DENIED';
+  if (breakLock === 'BUSY') return 'HELD';
+
+  // judge and delete by the same pid, under the mutex; the mutex is freed either way
+  try {
+    const pidHolder = await getOneLockPid({ path: input.path });
+    const isAbandoned = await isLockAbandoned({
+      path: input.path,
+      pid: pidHolder,
+      staleMs: input.staleMs,
+    });
+    if (!isAbandoned) return 'HELD';
+    const { isGone } = await delLock({ path: input.path, pid: pidHolder });
+    return isGone ? 'BROKEN' : 'DENIED';
+  } finally {
+    await delPathBestEffort({ path: pathBreak });
+  }
 };
 
 /**
@@ -375,9 +446,8 @@ const delLockIfAbandoned = async (input: {
  *         sees one caller at a time.
  *         a wait never passes the stale bound; past it, the waiter fetches direct
  * .note = a lock is deleted only by pid match, so neither a holder nor a waiter
- *         frees a lock taken since it looked. the residual race (two waiters that
- *         break one dead lock within the same instant) costs one extra fetch,
- *         benign since the fetch is a read and the write is atomic
+ *         frees a lock taken since it looked. a waiter breaks a dead lock only under
+ *         its break mutex, so two waiters never break one dead lock twice
  * .note = any fs fault, or a cache dir that is not ours, runs the fetch direct, as before
  * .note = cache 'skip' never reads the shared file: it fetches fresh, then writes
  *         the file, so later callers on this host read the fresh value
